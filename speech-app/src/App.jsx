@@ -2,29 +2,25 @@ import "./App.css";
 import "regenerator-runtime/runtime";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import useClipboard from "react-use-clipboard";
-import { useState } from "react";
 
 const App = () => {
-  const [textCopy, setTextCopy] = useState();
-  const [isCopied, setCopied] = useClipboard(textCopy);
   const startListening = () => SpeechRecognition.startListening({ continuous: true, language: "en-IN" });
   const stopListening = () => SpeechRecognition.stopListening();
   const { transcript, browserSupportsSpeechRecognition } = useSpeechRecognition();
+  const [isCopied, setCopied] = useClipboard(transcript, { successDuration: 2000 });
 
   if (!browserSupportsSpeechRecognition) {
-    return <span>Browser does not support speech recognition.</span>;
+    return <span>This browser does not support speech recognition. Please try Chrome or Edge.</span>;
   }
 
   return (
     <div>
       <h2>Speech to Text Converter</h2>
       <br />
-      <p>Hook that is converting speech from audio to microphone</p>
-      <div className="main-content" onClick={() => setTextCopy(transcript)}>
-        {transcript}
-      </div>
+      <p>Press Start Listening, allow the microphone, and your words appear below as you speak.</p>
+      <div className="main-content">{transcript}</div>
       <div className="btn-style">
-        <button onClick={setCopied}>{isCopied ? "Yes! 👍" : "Nope! 👎"}</button>
+        <button onClick={setCopied}>{isCopied ? "Copied!" : "Copy Text"}</button>
         <button onClick={startListening}>Start Listening</button>
         <button onClick={stopListening}>Stop Listening</button>
       </div>
